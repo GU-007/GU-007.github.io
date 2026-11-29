@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java反序列化基础2-反射 · Maple/G7</title>
+<meta name="description" content="反序列化从反射说起。Class 对象到底是什么、Field / Method / Constructor 怎么拿，以及为什么它是构造利用链的那把钥匙。">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=v24">
+</head>
+<body class="page-post">
+
+<div class="grain" aria-hidden="true"></div>
+<div class="rule-rail" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span></div>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">Maple<span class="t-slash">/</span>G7</span>
+  </a>
+  <nav class="nav">
+    <a href="index.html">首页</a>
+    <a href="notes.html" class="is-on">文章</a>
+    <a href="projects.html">项目</a>
+    <a href="links.html">友链</a>
+    <a href="about.html">关于</a>
+  </nav>
+  <p class="topbar-meta mono">VOL.01 / 2026</p>
+</header>
+
+<article class="post">
+
+  <header class="cover">
+    <div class="cover-art" aria-hidden="true">
+      <img src="img/cover-java2.webp" alt="" style="object-position: 50% 40%" fetchpriority="high" decoding="async">
+    </div>
+    <div class="cover-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <div class="cover-inner">
+      <p class="kicker mono"><span class="k-no">01</span>NOTES <em>·</em> Java <em>·</em> 2026.11.29</p>
+      <h1 class="post-title">Java反序列化基础2-反射</h1>
+      <p class="post-desc">反序列化从反射说起。Class 对象到底是什么、Field / Method / Constructor 怎么拿，以及为什么它是构造利用链的那把钥匙。</p>
+
+      <ul class="post-meta mono">
+        <li><b>1,441</b>字</li>
+        <li class="meta-tags"><b>TAGS</b><ul class="tag-list"><li>Java</li><li>反射</li><li>Class对象</li><li>反序列化</li></ul></li>
+      </ul>
+
+      <div class="cover-seal" aria-hidden="true"><span>墨</span></div>
+    </div>
+  </header>
+
+  <nav class="post-bar">
+    <a class="post-back" href="notes.html" data-hover><span>←</span>全部文章</a>
+    <span class="post-bar-mid mono">Java · 1,441 字</span>
+  </nav>
+
+  <div class="layout">
+
+    <aside class="toc">
+      <div class="toc-sticky">
+        <p class="rail-h mono">INDEX</p>
+        <ol class="toc-list"><li class="toc-item toc-l1"><a href="#s1" data-toc="s1"><span class="toc-no">01</span><span class="toc-tx">一、反射的基本概念</span></a></li><li class="toc-item toc-l2"><a href="#s2" data-toc="s2"><span class="toc-no">02</span><span class="toc-tx">Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s3" data-toc="s3"><span class="toc-no">03</span><span class="toc-tx">Java反射组成相关的类</span></a></li><li class="toc-item toc-l1"><a href="#s4" data-toc="s4"><span class="toc-no">04</span><span class="toc-tx">二、实现Java反射</span></a></li><li class="toc-item toc-l2"><a href="#s5" data-toc="s5"><span class="toc-no">05</span><span class="toc-tx">2.1 获取Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s6" data-toc="s6"><span class="toc-no">06</span><span class="toc-tx">2.2 获取成员变量Field</span></a></li><li class="toc-item toc-l2"><a href="#s7" data-toc="s7"><span class="toc-no">07</span><span class="toc-tx">2.3 获取成员方法 Method</span></a></li><li class="toc-item toc-l2"><a href="#s8" data-toc="s8"><span class="toc-no">08</span><span class="toc-tx">2.4 获取构造函数 Constructor</span></a></li></ol>
+        <img class="toc-mo" src="img/mo-01.webp" alt="" aria-hidden="true">
+      </div>
+    </aside>
+
+    <div class="prose"><p>先回顾一下<strong>Java反序列化漏洞的攻击思路</strong>：</p>
+<p>攻击前提：继承<code>Serializable</code>接口</p>
+<p>入口类（source，重写<code>readObject</code>函数）-&gt; 调用链（gadget chain）-&gt; 执行类（sink）</p>
+<p>在之前的基本概念学习和URLDNS 链的分析中都涉及到了一个概念——<strong>反射</strong>。</p>
+<p>“Java安全从反序列化说起，反序列化从反射说起”</p>
+<h1 id="s1">一、反射的基本概念<a class="h-link" href="#s1" aria-hidden="true">§</a></h1>
+<p>在运行状态中，对于任意一个类都能知道这个类<strong>所有</strong>的属性和方法，并且对于任意一个对象，都能够调用它的任意一个方法。这种动态获取信息以及动态调用对象方法的功能称为<strong>Java语言的反射机制</strong>。</p>
+<ul><li><p>反射的作用：让Java具有动态性。</p></li></ul>
+<p>所谓动态就是程序在运行时依据外部或上下文数据动态解析与执行目标，而非编译期静态写死。</p>
+<p>Java 本身为静态类型语言，但通过反射可在运行时获取 <code>Class</code> 对象并操作 <code>Field</code>、<code>Method</code>、<code>Constructor</code>，从而获得运行时动态处理能力。</p>
+<p>反序列化利用链（Gadget Chain）常需跨类、跨包拼接调用，或访问/修改非 <code>public</code> 成员；反射的动态性使构造器实例化、私有字段篡改与动态方法调用成为可能。</p>
+<blockquote><p>正射：</p>
+<p>当需要使用到某一个类的时候，先了解这个类是做什么的，然后实例化这个类，接着用实例化好的对象进行操作</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs">Student student = <span class="hljs-keyword">new</span> <span class="hljs-title">Student</span>();
+student.<span class="hljs-title">doHomework</span>(<span class="hljs-string">"数学"</span>);</code></pre></div>
+<p>反射：</p>
+<p>一开始并不知道要初始化的类对象是什么，自然也就无法用new来创建对象了，这里就需要<strong>Class对象</strong>出场了。</p></blockquote>
+<h2 id="s2">Class对象<a class="h-link" href="#s2" aria-hidden="true">§</a></h2>
+<p><strong>Class就是用来描述 Java 类型元数据的类（描述类的类）</strong>，每个被加载进 JVM 的类，在运行期通常对应唯一一份 <code>Class</code> 对象。</p>
+<p><strong>Class 类的对象作用</strong>是运行时提供或获得某个对象的类型信息。</p>
+<p>写代码时如果不知道目标类具体时哪个就无法直接new，但如果在运行时拿到了目标类的Class对象，就可以顺着它拿到构造器，字段，方法，从而在运行时完成实例化，改属性或调用方法。</p>
+<p>反射其实就是操作 <code>Class</code>。</p>
+<h2 id="s3">Java反射组成相关的类<a class="h-link" href="#s3" aria-hidden="true">§</a></h2>
+<ul><li><p>java.lang.Class：类对象</p></li><li><p>java.lang.reflect.Constructor：类的构造器对象</p></li><li><p>java.lang.reflect.Field：类的属性对象</p></li><li><p>java.lang.reflect.Method：类的方法对象</p></li></ul>
+<p>整个工作流其实就是： 先拿 <code>Class</code>（找类） → 再从 <code>Class</code> 里抽出 <code>Constructor</code> / <code>Field</code> / <code>Method</code>（找构造器/属性/方法） → 最后去实例化、改属性或调方法。</p>
+<p>注：</p>
+<ol><li><p><code>Class</code> 在 <code>java.lang</code> 包下：总入口，Java 默认自动导入，不用手动写 <code>import</code>。</p></li><li><p><code>Constructor</code>、<code>Field</code>、<code>Method</code> 在 <code>java.lang.reflect</code> 包下：它们是具体的反射操作对象，写代码时通常需要 <code>import java.lang.reflect.*;</code>（或分别导入）。</p></li></ol>
+<hr>
+<h1 id="s4">二、实现Java反射<a class="h-link" href="#s4" aria-hidden="true">§</a></h1>
+<p>四大重要方法：</p>
+<ul><li><p><strong><code>forName</code></strong>（获取类）：根据类名字符串（比如 <code>"java.lang.Runtime"</code> 或 <code>"src.Person"</code>）在运行时拿到对应的 <code>Class</code> 对象。</p></li><li><p><strong><code>newInstance</code></strong>（实例化类对象）：拿到 <code>Class</code> 后，在运行时造出一个该类的实例对象。</p></li><li><p><strong><code>getMethod</code></strong>（获取函数）：从这个类里把想要调用的方法挑出来（拿到 <code>Method</code> 对象）。</p></li><li><p><strong><code>invoke</code></strong>（执行函数）：执行挑出来的方法（涉及危险方法，比如命令执行/弹 shell的执行）。</p></li></ul>
+<h2 id="s5">2.1 获取Class对象<a class="h-link" href="#s5" aria-hidden="true">§</a></h2>
+<p><code>Class</code>类的构造方法是private私有的，所以外部代码不可以直接new一个Class对象。</p>
+<p>获取 <code>Class</code> 对象一般有三种方法：</p>
+<ol><li><p><strong>实例对象的.getClass()</strong>：</p>
+<p>如果上下⽂中存在某个类的对象实例 <code>test</code>，可以通过 <code>test.getClass</code> 来获取这个类的<code>Class</code>对象。</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> Test test = <span class="hljs-keyword">new</span> <span class="hljs-title">Test</span>();
+ <span class="hljs-keyword">Class</span> c = test.<span class="hljs-title">getClass</span>();</code></pre></div></li><li><p><strong>类的.class属性</strong>：</p>
+<p>如果写代码时就已经明确知道是哪个类，只是想获取到它的 <code>java.lang.Class</code> 对象，那么就直接拿它的 <code>class</code> 属性即可。这个⽅法其实不属于反射。</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">Class</span> c = Test.<span class="hljs-keyword">class</span>;</code></pre></div></li><li><p><strong>Class.forName(全限定类名)</strong>：</p>
+<p>如果知道某个类的名字（全限定类名=包名 + 类名），想获取到这个类的<code>Class</code>，就可以使⽤ <code>forName</code> 来获取。</p>
+<p><strong>反序列化/反射利用里最常用</strong>，因为类名可以来自变量或外部输入，运行时才去找类。</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">Class</span> c = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"java.net.URL"</span>)</code></pre></div></li></ol>
+<blockquote><p>我本来以为“拿到 <code>Class</code> 对象，里面就啥都有了，直接调用就行了“，但其实不是的，<code>Class</code> 对象只是“目录/索引”，它本身不是可以直接当普通对象调业务方法的“成品”，也不是拿到 <code>Class</code> 就自动把里面的东西拎出来执行了；还得通过对应的 API 把“字段（<code>Field</code>）”、“方法（<code>Method</code>）”或“构造器（<code>Constructor</code>）”抽出来，再分别去改值、调用或造实例。</p></blockquote>
+<h2 id="s6">2.2 获取成员变量Field<a class="h-link" href="#s6" aria-hidden="true">§</a></h2>
+<p>获取成员变量Field位于 <code>java.lang.reflect.Field</code> 包中</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs">Field[] <span class="hljs-title">getFields</span>() <span class="hljs-comment">//获取所有 public 修饰的成员变量（含父类可访问的）</span>
+
+Field[] <span class="hljs-title">getDeclaredFields</span>() <span class="hljs-comment">//获取本类声明的全部成员变量，不考虑修饰符（含 private）</span>
+
+Field <span class="hljs-title">getField</span>(String name) <span class="hljs-comment">//获取指定名称的 public 修饰的成员变量（含父类可访问的）</span>
+
+Field <span class="hljs-title">getDeclaredField</span>(String name) <span class="hljs-comment">//获取指定的成员变量（本类声明的全部都可以）</span></code></pre></div>
+<p>分析实例：</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">package</span> com.study.serialize;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> User {
+    <span class="hljs-keyword">public</span> String role = <span class="hljs-string">"guest"</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">int</span> age = <span class="hljs-number">18</span>;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">show</span>() {
+        System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"role="</span> + role + <span class="hljs-string">", age="</span> + age);
+    }
+}</code></pre></div>
+<p>学习的时候遇到一个理解误区：就比如例子里的<code>User</code>的定义里是存在<code>private int age = 18;</code>这种的，这其实只是“以后造出来的每个 <code>User</code> 实例，默认把它的 <code>age</code> 初始化成 <code>18</code>”的模板规则，并不在 <code>Class</code> 里存值 <code>18</code>（除非它是 <code>static</code> 静态变量）。</p>
+<p>关于例子里<code>getDeclaredFields()</code>拿到的<code>Field[]</code> 数组：</p>
+<ul><li><p><code>fields[0]</code> → 代表 <code>role</code> 这个字段的 <code>Field</code> 对象（卡片上写着：名字 <code>role</code>、类型 <code>String</code>、修饰符 <code>public</code>……）。</p></li><li><p><code>fields[1]</code> → 代表 <code>age</code> 这个字段的 <code>Field</code> 对象（卡片上写着：名字 <code>age</code>、类型 <code>int</code>、修饰符 <code>private</code>……）。</p></li></ul>
+<p><strong><code>Field</code> 是什么</strong>：<code>java.lang.reflect.Field</code> 类的对象，代表“某一个字段的描述信息”，不是字段里存的那个具体值。用的话记得<code>import java.lang.reflect.Field</code>。</p>
+<h2 id="s7">2.3 获取成员方法 Method<a class="h-link" href="#s7" aria-hidden="true">§</a></h2>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-comment">//第一个参数获取该方法的名字，第二个参数获取标识该方法的参数类型</span>
+Method <span class="hljs-title">getMethod</span>(String name, 类&lt;?&gt;... parameterTypes) <span class="hljs-comment">//返回该类所声明的public方法</span>
+
+Method <span class="hljs-title">getDeclaredMethod</span>(String name, 类&lt;?&gt;... parameterTypes) <span class="hljs-comment">//返回该类所声明的所有方法</span>
+
+Method[] <span class="hljs-title">getMethods</span>() <span class="hljs-comment">//获取所有的public方法，包括类自身声明的public方法，父类中的public方法、实现的接口方法</span>
+
+Method[] <span class="hljs-title">getDeclaredMethods</span>() <span class="hljs-comment">// 获取该类中的所有方法</span></code></pre></div>
+<h2 id="s8">2.4 获取构造函数 Constructor<a class="h-link" href="#s8" aria-hidden="true">§</a></h2>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs">Constructor&lt;?&gt;[] <span class="hljs-title">getConstructors</span>() <span class="hljs-comment">//只返回public构造函数</span>
+
+Constructor&lt;?&gt;[] <span class="hljs-title">getDeclaredConstructors</span>() <span class="hljs-comment">//返回所有构造函数</span>
+
+Constructor&lt;&gt; <span class="hljs-title">getConstructor</span>(类&lt;?&gt;... parameterTypes) <span class="hljs-comment">//匹配和参数配型相符的public构造函数</span>
+
+Constructor&lt;&gt; <span class="hljs-title">getDeclaredConstructor</span>(类&lt;?&gt;... parameterTypes) <span class="hljs-comment">//匹配和参数配型相符的构造函数</span></code></pre></div></div>
+
+    <aside class="margin">
+      <div class="margin-sticky">
+        <p class="rail-h mono">READ</p>
+        <p class="margin-pct mono" id="readPct">000<span>%</span></p>
+        <img class="margin-mo" src="img/mo-02.webp" alt="" aria-hidden="true">
+        <div class="rail-more rail-more--right">
+          <p class="rail-h mono">ALL ARTICLES</p>
+          <ul class="rail-list"><li class="is-now"><a href="post-java-reflect.html"><i>▸</i>Java反序列化基础2-反射</a></li><li><a href="post-rce.html" data-hover><i>·</i>命令执行漏洞(RCE)</a></li><li><a href="post-java-deserialize.html" data-hover><i>·</i>Java反序列化基础1-基本概念与利用</a></li><li><a href="post.html" data-hover><i>·</i>SSRF从0到1</a></li><li><a href="post-http.html" data-hover><i>·</i>HTTP 基础</a></li><li><a href="post-php.html" data-hover><i>·</i>PHP语言基础</a></li></ul>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</article>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <a class="foot-back" href="notes.html" data-hover><span>←</span> 全部文章</a>
+
+    <div class="foot-nav">
+      <a class="foot-link" href="post-php.html" data-hover>
+        <span class="mono">PREV</span>
+        <b>PHP语言基础</b>
+      </a>
+      <a class="foot-link foot-link--next" href="post-rce.html" data-hover>
+        <span class="mono">NEXT</span>
+        <b>命令执行漏洞(RCE)</b>
+      </a>
+    </div>
+
+    <div class="foot-mo" aria-hidden="true">
+      <img src="img/mo-03.webp" alt="">
+      <img src="img/mo-05.webp" alt="">
+      <img src="img/mo-12.webp" alt="">
+    </div>
+
+    <p class="foot-copy">MAPLE (G7) · WEB SECURITY NOTES</p>
+  </div>
+</footer>
+
+<script src="app.js?v=v24"></script>
+</body>
+</html>
