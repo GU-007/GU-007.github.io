@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=v24">
+<link rel="stylesheet" href="style.css?v=v25">
 </head>
 <body class="page-post">
 
@@ -46,7 +46,7 @@
       <p class="post-desc">反序列化从反射说起。Class 对象到底是什么、Field / Method / Constructor 怎么拿，以及为什么它是构造利用链的那把钥匙。</p>
 
       <ul class="post-meta mono">
-        <li><b>1,441</b>字</li>
+        <li><b>1,605</b>字</li>
         <li class="meta-tags"><b>TAGS</b><ul class="tag-list"><li>Java</li><li>反射</li><li>Class对象</li><li>反序列化</li></ul></li>
       </ul>
 
@@ -56,7 +56,7 @@
 
   <nav class="post-bar">
     <a class="post-back" href="notes.html" data-hover><span>←</span>全部文章</a>
-    <span class="post-bar-mid mono">Java · 1,441 字</span>
+    <span class="post-bar-mid mono">Java · 1,605 字</span>
   </nav>
 
   <div class="layout">
@@ -64,7 +64,7 @@
     <aside class="toc">
       <div class="toc-sticky">
         <p class="rail-h mono">INDEX</p>
-        <ol class="toc-list"><li class="toc-item toc-l1"><a href="#s1" data-toc="s1"><span class="toc-no">01</span><span class="toc-tx">一、反射的基本概念</span></a></li><li class="toc-item toc-l2"><a href="#s2" data-toc="s2"><span class="toc-no">02</span><span class="toc-tx">Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s3" data-toc="s3"><span class="toc-no">03</span><span class="toc-tx">Java反射组成相关的类</span></a></li><li class="toc-item toc-l1"><a href="#s4" data-toc="s4"><span class="toc-no">04</span><span class="toc-tx">二、实现Java反射</span></a></li><li class="toc-item toc-l2"><a href="#s5" data-toc="s5"><span class="toc-no">05</span><span class="toc-tx">2.1 获取Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s6" data-toc="s6"><span class="toc-no">06</span><span class="toc-tx">2.2 获取成员变量Field</span></a></li><li class="toc-item toc-l2"><a href="#s7" data-toc="s7"><span class="toc-no">07</span><span class="toc-tx">2.3 获取成员方法 Method</span></a></li><li class="toc-item toc-l2"><a href="#s8" data-toc="s8"><span class="toc-no">08</span><span class="toc-tx">2.4 获取构造函数 Constructor</span></a></li></ol>
+        <ol class="toc-list"><li class="toc-item toc-l1"><a href="#s1" data-toc="s1"><span class="toc-no">01</span><span class="toc-tx">一、反射的基本概念</span></a></li><li class="toc-item toc-l2"><a href="#s2" data-toc="s2"><span class="toc-no">02</span><span class="toc-tx">Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s3" data-toc="s3"><span class="toc-no">03</span><span class="toc-tx">Java反射组成相关的类</span></a></li><li class="toc-item toc-l1"><a href="#s4" data-toc="s4"><span class="toc-no">04</span><span class="toc-tx">二、实现Java反射</span></a></li><li class="toc-item toc-l2"><a href="#s5" data-toc="s5"><span class="toc-no">05</span><span class="toc-tx">2.1 获取Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s6" data-toc="s6"><span class="toc-no">06</span><span class="toc-tx">2.2 获取成员变量Field</span></a></li><li class="toc-item toc-l2"><a href="#s7" data-toc="s7"><span class="toc-no">07</span><span class="toc-tx">2.3 获取成员方法 Method</span></a></li><li class="toc-item toc-l2"><a href="#s8" data-toc="s8"><span class="toc-no">08</span><span class="toc-tx">2.4 获取构造函数 Constructor</span></a></li><li class="toc-item toc-l2"><a href="#s9" data-toc="s9"><span class="toc-no">09</span><span class="toc-tx">2.5 实例化对象与函数执行</span></a></li></ol>
         <img class="toc-mo" src="img/mo-01.webp" alt="" aria-hidden="true">
       </div>
     </aside>
@@ -103,14 +103,10 @@ student.<span class="hljs-title">doHomework</span>(<span class="hljs-string">"�
 <h2 id="s5">2.1 获取Class对象<a class="h-link" href="#s5" aria-hidden="true">§</a></h2>
 <p><code>Class</code>类的构造方法是private私有的，所以外部代码不可以直接new一个Class对象。</p>
 <p>获取 <code>Class</code> 对象一般有三种方法：</p>
-<ol><li><p><strong>实例对象的.getClass()</strong>：</p>
-<p>如果上下⽂中存在某个类的对象实例 <code>test</code>，可以通过 <code>test.getClass</code> 来获取这个类的<code>Class</code>对象。</p>
+<ol><li><p><strong>实例对象的.getClass()</strong>： 如果上下⽂中存在某个类的对象实例 <code>test</code>，可以通过 <code>test.getClass</code> 来获取这个类的<code>Class</code>对象。</p>
 <div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> Test test = <span class="hljs-keyword">new</span> <span class="hljs-title">Test</span>();
- <span class="hljs-keyword">Class</span> c = test.<span class="hljs-title">getClass</span>();</code></pre></div></li><li><p><strong>类的.class属性</strong>：</p>
-<p>如果写代码时就已经明确知道是哪个类，只是想获取到它的 <code>java.lang.Class</code> 对象，那么就直接拿它的 <code>class</code> 属性即可。这个⽅法其实不属于反射。</p>
-<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">Class</span> c = Test.<span class="hljs-keyword">class</span>;</code></pre></div></li><li><p><strong>Class.forName(全限定类名)</strong>：</p>
-<p>如果知道某个类的名字（全限定类名=包名 + 类名），想获取到这个类的<code>Class</code>，就可以使⽤ <code>forName</code> 来获取。</p>
-<p><strong>反序列化/反射利用里最常用</strong>，因为类名可以来自变量或外部输入，运行时才去找类。</p>
+ <span class="hljs-keyword">Class</span> c = test.<span class="hljs-title">getClass</span>();</code></pre></div></li><li><p><strong>类的.class属性</strong>： 如果写代码时就已经明确知道是哪个类，只是想获取到它的 <code>java.lang.Class</code> 对象，那么就直接拿它的 <code>class</code> 属性即可。这个⽅法其实不属于反射。</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">Class</span> c = Test.<span class="hljs-keyword">class</span>;</code></pre></div></li><li><p><strong>Class.forName(全限定类名)</strong>： 如果知道某个类的名字（全限定类名=包名 + 类名），想获取到这个类的<code>Class</code>，就可以使⽤ <code>forName</code> 来获取。 <strong>反序列化/反射利用里最常用</strong>，因为类名可以来自变量或外部输入，运行时才去找类。</p>
 <div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">Class</span> c = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"java.net.URL"</span>)</code></pre></div></li></ol>
 <blockquote><p>我本来以为“拿到 <code>Class</code> 对象，里面就啥都有了，直接调用就行了“，但其实不是的，<code>Class</code> 对象只是“目录/索引”，它本身不是可以直接当普通对象调业务方法的“成品”，也不是拿到 <code>Class</code> 就自动把里面的东西拎出来执行了；还得通过对应的 API 把“字段（<code>Field</code>）”、“方法（<code>Method</code>）”或“构造器（<code>Constructor</code>）”抽出来，再分别去改值、调用或造实例。</p></blockquote>
 <h2 id="s6">2.2 获取成员变量Field<a class="h-link" href="#s6" aria-hidden="true">§</a></h2>
@@ -144,6 +140,8 @@ Method <span class="hljs-title">getMethod</span>(String name, 类&lt;?&gt;... pa
 Method <span class="hljs-title">getDeclaredMethod</span>(String name, 类&lt;?&gt;... parameterTypes) <span class="hljs-comment">//返回该类所声明的所有方法</span>
 
 Method[] <span class="hljs-title">getMethods</span>() <span class="hljs-comment">//获取所有的public方法，包括类自身声明的public方法，父类中的public方法、实现的接口方法</span>
+<span class="hljs-comment">//实例：study(String s)</span>
+<span class="hljs-comment">//Method methode3 = c1.getMethod("study", String.class)</span>
 
 Method[] <span class="hljs-title">getDeclaredMethods</span>() <span class="hljs-comment">// 获取该类中的所有方法</span></code></pre></div>
 <h2 id="s8">2.4 获取构造函数 Constructor<a class="h-link" href="#s8" aria-hidden="true">§</a></h2>
@@ -153,7 +151,54 @@ Constructor&lt;?&gt;[] <span class="hljs-title">getDeclaredConstructors</span>()
 
 Constructor&lt;&gt; <span class="hljs-title">getConstructor</span>(类&lt;?&gt;... parameterTypes) <span class="hljs-comment">//匹配和参数配型相符的public构造函数</span>
 
-Constructor&lt;&gt; <span class="hljs-title">getDeclaredConstructor</span>(类&lt;?&gt;... parameterTypes) <span class="hljs-comment">//匹配和参数配型相符的构造函数</span></code></pre></div></div>
+Constructor&lt;&gt; <span class="hljs-title">getDeclaredConstructor</span>(类&lt;?&gt;... parameterTypes) <span class="hljs-comment">//匹配和参数配型相符的构造函数</span></code></pre></div>
+<h2 id="s9">2.5 实例化对象与函数执行<a class="h-link" href="#s9" aria-hidden="true">§</a></h2>
+<p>反射后，用 <code>newInstance()</code> 方法实例化对象</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">Class</span> c = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"类的名称"</span>); <span class="hljs-comment">// 创建Class对象</span>
+Object m1 =  c.<span class="hljs-title">newInstance</span>(); <span class="hljs-comment">// 创建类对象</span></code></pre></div>
+<p><code>invoke</code>方法，invoke 方法位于 <strong>java.lang.reflect.Method</strong> 类中，用于执行某个的对象的目标方法，一般会和 getMethod 方法配合进行调用。</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">public</span> Object <span class="hljs-title">invoke</span>(Object obj, Object... args)</code></pre></div>
+<ul><li><p><strong>第一个参数 <code>obj</code></strong>：</p>
+<ul><li><p>调用<strong>普通方法</strong>时：必须传该类的<strong>实例对象</strong>（比如 <code>user</code>、<code>runtime</code>）。</p></li><li><p>调用<strong>静态方法</strong>时：直接传 <strong><code>null</code></strong>（JVM 会忽略该参数，传类对象或任意对象虽不报错但没必要）。</p></li></ul></li><li><p><strong>第二个参数 <code>args</code></strong>：传给目标方法的实际参数（无参方法则不写）</p></li></ul>
+<p>实例： Person.java</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">private</span> String <span class="hljs-title">sleep</span>(<span class="hljs-keyword">int</span> age) {
+    System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"睡眠中..."</span> + age);
+    <span class="hljs-keyword">return</span> <span class="hljs-string">"sleep"</span>;
+}</code></pre></div>
+<p>ReflectionTest04.java</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">package</span> com.study.serialize;
+
+<span class="hljs-keyword">import</span> java.lang.reflect.Method;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> ReflectionTest04 {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">main</span>(String[] args) <span class="hljs-keyword">throws</span> Exception{
+        <span class="hljs-keyword">Class</span> c1 = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"com.study.serialize.Person"</span>);
+        Object m = c1.<span class="hljs-title">newInstance</span>();
+        Method method = c1.<span class="hljs-title">getDeclaredMethod</span>(<span class="hljs-string">"sleep"</span>,<span class="hljs-keyword">int</span>.<span class="hljs-keyword">class</span>);
+        method.<span class="hljs-title">setAccessible</span>(<span class="hljs-keyword">true</span>); <span class="hljs-comment">//私有方法必须放开权限，否则 invoke 会报 IllegalAccessException</span>
+        Object result = method.<span class="hljs-title">invoke</span>(m, <span class="hljs-number">18</span>);
+        System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"返回值: "</span> + result);
+    }
+}</code></pre></div>
+<figure class="fig"><img src="img/java2-1.webp" alt="3419c21b-5ded-4ac4-b7a6-991900d396a6" loading="lazy" decoding="async"></figure>
+<p>实例2：弹计算器</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">package</span> com.study.serialize;
+
+<span class="hljs-keyword">import</span> java.lang.reflect.Method;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> ReflectDemo {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">main</span>(String[] args) <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-keyword">Class</span>&lt;?&gt; c1 = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"java.lang.Runtime"</span>);
+
+        <span class="hljs-comment">// 1. 拿到静态方法 getRuntime()，静态方法 invoke 时对象传 null</span>
+        Method getRuntimeMethod = c1.<span class="hljs-title">getMethod</span>(<span class="hljs-string">"getRuntime"</span>);
+        Object runtime = getRuntimeMethod.<span class="hljs-title">invoke</span>(<span class="hljs-keyword">null</span>);
+
+        <span class="hljs-comment">// 2. 拿到 exec(String) 方法并执行</span>
+        Method m1 = c1.<span class="hljs-title">getMethod</span>(<span class="hljs-string">"exec"</span>, String.<span class="hljs-keyword">class</span>);
+        m1.<span class="hljs-title">invoke</span>(runtime, <span class="hljs-string">"calc"</span>);
+    }
+}</code></pre></div></div>
 
     <aside class="margin">
       <div class="margin-sticky">
@@ -195,6 +240,6 @@ Constructor&lt;&gt; <span class="hljs-title">getDeclaredConstructor</span>(类&l
   </div>
 </footer>
 
-<script src="app.js?v=v24"></script>
+<script src="app.js?v=v25"></script>
 </body>
 </html>
