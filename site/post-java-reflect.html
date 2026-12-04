@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=v25">
+<link rel="stylesheet" href="style.css?v=v26">
 </head>
 <body class="page-post">
 
@@ -46,7 +46,7 @@
       <p class="post-desc">反序列化从反射说起。Class 对象到底是什么、Field / Method / Constructor 怎么拿，以及为什么它是构造利用链的那把钥匙。</p>
 
       <ul class="post-meta mono">
-        <li><b>1,605</b>字</li>
+        <li><b>2,816</b>字</li>
         <li class="meta-tags"><b>TAGS</b><ul class="tag-list"><li>Java</li><li>反射</li><li>Class对象</li><li>反序列化</li></ul></li>
       </ul>
 
@@ -56,7 +56,7 @@
 
   <nav class="post-bar">
     <a class="post-back" href="notes.html" data-hover><span>←</span>全部文章</a>
-    <span class="post-bar-mid mono">Java · 1,605 字</span>
+    <span class="post-bar-mid mono">Java · 2,816 字</span>
   </nav>
 
   <div class="layout">
@@ -64,7 +64,7 @@
     <aside class="toc">
       <div class="toc-sticky">
         <p class="rail-h mono">INDEX</p>
-        <ol class="toc-list"><li class="toc-item toc-l1"><a href="#s1" data-toc="s1"><span class="toc-no">01</span><span class="toc-tx">一、反射的基本概念</span></a></li><li class="toc-item toc-l2"><a href="#s2" data-toc="s2"><span class="toc-no">02</span><span class="toc-tx">Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s3" data-toc="s3"><span class="toc-no">03</span><span class="toc-tx">Java反射组成相关的类</span></a></li><li class="toc-item toc-l1"><a href="#s4" data-toc="s4"><span class="toc-no">04</span><span class="toc-tx">二、实现Java反射</span></a></li><li class="toc-item toc-l2"><a href="#s5" data-toc="s5"><span class="toc-no">05</span><span class="toc-tx">2.1 获取Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s6" data-toc="s6"><span class="toc-no">06</span><span class="toc-tx">2.2 获取成员变量Field</span></a></li><li class="toc-item toc-l2"><a href="#s7" data-toc="s7"><span class="toc-no">07</span><span class="toc-tx">2.3 获取成员方法 Method</span></a></li><li class="toc-item toc-l2"><a href="#s8" data-toc="s8"><span class="toc-no">08</span><span class="toc-tx">2.4 获取构造函数 Constructor</span></a></li><li class="toc-item toc-l2"><a href="#s9" data-toc="s9"><span class="toc-no">09</span><span class="toc-tx">2.5 实例化对象与函数执行</span></a></li></ol>
+        <ol class="toc-list"><li class="toc-item toc-l1"><a href="#s1" data-toc="s1"><span class="toc-no">01</span><span class="toc-tx">一、反射的基本概念</span></a></li><li class="toc-item toc-l2"><a href="#s2" data-toc="s2"><span class="toc-no">02</span><span class="toc-tx">Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s3" data-toc="s3"><span class="toc-no">03</span><span class="toc-tx">Java反射组成相关的类</span></a></li><li class="toc-item toc-l1"><a href="#s4" data-toc="s4"><span class="toc-no">04</span><span class="toc-tx">二、实现Java反射</span></a></li><li class="toc-item toc-l2"><a href="#s5" data-toc="s5"><span class="toc-no">05</span><span class="toc-tx">2.1 获取Class对象</span></a></li><li class="toc-item toc-l2"><a href="#s6" data-toc="s6"><span class="toc-no">06</span><span class="toc-tx">2.2 获取成员变量Field</span></a></li><li class="toc-item toc-l2"><a href="#s7" data-toc="s7"><span class="toc-no">07</span><span class="toc-tx">2.3 获取成员方法 Method</span></a></li><li class="toc-item toc-l2"><a href="#s8" data-toc="s8"><span class="toc-no">08</span><span class="toc-tx">2.4 获取构造函数 Constructor</span></a></li><li class="toc-item toc-l2"><a href="#s9" data-toc="s9"><span class="toc-no">09</span><span class="toc-tx">2.5 实例化对象与函数执行</span></a></li><li class="toc-item toc-l1"><a href="#s10" data-toc="s10"><span class="toc-no">10</span><span class="toc-tx">三、Java 命令执行的三种方式</span></a></li><li class="toc-item toc-l2"><a href="#s11" data-toc="s11"><span class="toc-no">11</span><span class="toc-tx">3.1 Runtime 类</span></a></li><li class="toc-item toc-l2"><a href="#s12" data-toc="s12"><span class="toc-no">12</span><span class="toc-tx">3.2 ProcessBuilder</span></a></li><li class="toc-item toc-l2"><a href="#s13" data-toc="s13"><span class="toc-no">13</span><span class="toc-tx">3.3 ProcessImpl</span></a></li><li class="toc-item toc-l1"><a href="#s14" data-toc="s14"><span class="toc-no">14</span><span class="toc-tx">四、Java 反射修改 static final 修饰的字段</span></a></li><li class="toc-item toc-l2"><a href="#s15" data-toc="s15"><span class="toc-no">15</span><span class="toc-tx">4.1 private && static</span></a></li><li class="toc-item toc-l2"><a href="#s16" data-toc="s16"><span class="toc-no">16</span><span class="toc-tx">4.2 final</span></a></li><li class="toc-item toc-l2"><a href="#s17" data-toc="s17"><span class="toc-no">17</span><span class="toc-tx">4.3 static + final</span></a></li></ol>
         <img class="toc-mo" src="img/mo-01.webp" alt="" aria-hidden="true">
       </div>
     </aside>
@@ -89,7 +89,7 @@ student.<span class="hljs-title">doHomework</span>(<span class="hljs-string">"�
 <h2 id="s2">Class对象<a class="h-link" href="#s2" aria-hidden="true">§</a></h2>
 <p><strong>Class就是用来描述 Java 类型元数据的类（描述类的类）</strong>，每个被加载进 JVM 的类，在运行期通常对应唯一一份 <code>Class</code> 对象。</p>
 <p><strong>Class 类的对象作用</strong>是运行时提供或获得某个对象的类型信息。</p>
-<p>写代码时如果不知道目标类具体时哪个就无法直接new，但如果在运行时拿到了目标类的Class对象，就可以顺着它拿到构造器，字段，方法，从而在运行时完成实例化，改属性或调用方法。</p>
+<p>写代码时如果不知道目标类具体是哪个就无法直接new，但如果在运行时拿到了目标类的Class对象，就可以顺着它拿到构造器，字段，方法，从而在运行时完成实例化，改属性或调用方法。</p>
 <p>反射其实就是操作 <code>Class</code>。</p>
 <h2 id="s3">Java反射组成相关的类<a class="h-link" href="#s3" aria-hidden="true">§</a></h2>
 <ul><li><p>java.lang.Class：类对象</p></li><li><p>java.lang.reflect.Constructor：类的构造器对象</p></li><li><p>java.lang.reflect.Field：类的属性对象</p></li><li><p>java.lang.reflect.Method：类的方法对象</p></li></ul>
@@ -108,7 +108,11 @@ student.<span class="hljs-title">doHomework</span>(<span class="hljs-string">"�
  <span class="hljs-keyword">Class</span> c = test.<span class="hljs-title">getClass</span>();</code></pre></div></li><li><p><strong>类的.class属性</strong>： 如果写代码时就已经明确知道是哪个类，只是想获取到它的 <code>java.lang.Class</code> 对象，那么就直接拿它的 <code>class</code> 属性即可。这个⽅法其实不属于反射。</p>
 <div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">Class</span> c = Test.<span class="hljs-keyword">class</span>;</code></pre></div></li><li><p><strong>Class.forName(全限定类名)</strong>： 如果知道某个类的名字（全限定类名=包名 + 类名），想获取到这个类的<code>Class</code>，就可以使⽤ <code>forName</code> 来获取。 <strong>反序列化/反射利用里最常用</strong>，因为类名可以来自变量或外部输入，运行时才去找类。</p>
 <div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">Class</span> c = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"java.net.URL"</span>)</code></pre></div></li></ol>
-<blockquote><p>我本来以为“拿到 <code>Class</code> 对象，里面就啥都有了，直接调用就行了“，但其实不是的，<code>Class</code> 对象只是“目录/索引”，它本身不是可以直接当普通对象调业务方法的“成品”，也不是拿到 <code>Class</code> 就自动把里面的东西拎出来执行了；还得通过对应的 API 把“字段（<code>Field</code>）”、“方法（<code>Method</code>）”或“构造器（<code>Constructor</code>）”抽出来，再分别去改值、调用或造实例。</p></blockquote>
+<blockquote><p>我本来以为“拿到 <code>Class</code> 对象，里面就啥都有了，直接调用就行了“，但其实不是的，<code>Class</code> 对象只是“目录/索引”，它本身不是可以直接当普通对象调业务方法的“成品”，也不是拿到 <code>Class</code> 就自动把里面的东西拎出来执行了；还得通过对应的 API 把“字段（<code>Field</code>）”、“方法（<code>Method</code>）”或“构造器（<code>Constructor</code>）”抽出来，再分别去改值、调用或造实例。</p>
+<p>补：对于 <code>Class.forName()</code> 方法，有两个重载方法</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(String className)
+<span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(String name, <span class="hljs-keyword">boolean</span> initialize, ClassLoader loader)</code></pre></div>
+<ul><li><p><code>name</code>：全限定类名（如 <code>java.lang.Runtime</code>）。</p></li><li><p><code>initialize</code>：是否进行类初始化（即<strong>是否执行该类的 <code>static {}</code> 静态代码块</strong>）。单参数 <code>forName</code> 默认为 <code>true</code>，因此在安全利用中，仅触发 <code>Class.forName</code> 就可以直接执行恶意类的静态代码块（把恶意代码放 <code>static {}</code> 里）。</p></li><li><p><code>loader</code>：类加载器，决定从哪里加载该类（默认使用当前类的加载器）。</p></li></ul></blockquote>
 <h2 id="s6">2.2 获取成员变量Field<a class="h-link" href="#s6" aria-hidden="true">§</a></h2>
 <p>获取成员变量Field位于 <code>java.lang.reflect.Field</code> 包中</p>
 <div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs">Field[] <span class="hljs-title">getFields</span>() <span class="hljs-comment">//获取所有 public 修饰的成员变量（含父类可访问的）</span>
@@ -119,6 +123,7 @@ Field <span class="hljs-title">getField</span>(String name) <span class="hljs-co
 
 Field <span class="hljs-title">getDeclaredField</span>(String name) <span class="hljs-comment">//获取指定的成员变量（本类声明的全部都可以）</span></code></pre></div>
 <p>分析实例：</p>
+<p>User.java</p>
 <div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">package</span> com.study.serialize;
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> User {
@@ -181,24 +186,192 @@ Object m1 =  c.<span class="hljs-title">newInstance</span>(); <span class="hljs-
     }
 }</code></pre></div>
 <figure class="fig"><img src="img/java2-1.webp" alt="3419c21b-5ded-4ac4-b7a6-991900d396a6" loading="lazy" decoding="async"></figure>
-<p>实例2：弹计算器</p>
-<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">package</span> com.study.serialize;
+<blockquote><p><strong>设置 setAccessible(true)</strong>：</p>
+<p>在一般情况下，我们使用反射机制不能对类的私有 <code>private</code> 字段进行操作，绕过私有权限的访问。 但一些特殊场景，比如进行序列化操作的时候，需要去访问这些受限的私有字段（<code>Field</code>）、私有方法（<code>Method</code>）还是私有构造方法（<code>Constructor</code>），这时可以通过调用 <code>AccessibleObject</code> 上的 <code>setAccessible()</code> 方法来允许访问。</p></blockquote>
+<hr>
+<h1 id="s10">三、Java 命令执行的三种方式<a class="h-link" href="#s10" aria-hidden="true">§</a></h1>
+<p>反序列化当中我们需要入口类，需要链子，还需要一个<strong>命令执行</strong>的方法。</p>
+<h2 id="s11">3.1 Runtime 类<a class="h-link" href="#s11" aria-hidden="true">§</a></h2>
+<p><code>java.lang.Runtime</code> 是 <strong>JVM 和底层操作系统之间的桥梁</strong>。每个正在运行的 Java 程序，都会且只会拥有一个 <code>Runtime</code> 实例，用来和系统环境打交道（比如查看内存、退出 JVM，以及安全研究里最关心的——<strong>执行系统命令</strong>）。</p>
+<ul><li><p><strong>特点</strong>：</p>
+<ul><li><p>单例模式，构造方法私有（<code>private Runtime() {}</code>），不能直接 <code>new</code>。</p></li><li><p>但是<strong>提供了静态入口</strong>（<code>public static Runtime getRuntime()</code>），可以通过类名Runtime.getRuntime()直接拿到实例用。</p>
+<figure class="fig"><img src="img/java2-2.webp" alt="ab64c445-91b3-4820-bdfc-38d26904e54a" loading="lazy" decoding="async"></figure>
+<figure class="fig"><img src="img/java2-3.webp" alt="43dd3f21-d8d3-4b5b-9a82-55e4584ccc79" loading="lazy" decoding="async"></figure></li><li><p><strong>未实现 <code>Serializable</code> 接口</strong>。</p></li></ul></li></ul>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">package</span> CommandExec;
 
+<span class="hljs-keyword">import</span> java.io.ByteArrayOutputStream;
+<span class="hljs-keyword">import</span> java.io.InputStream;
 <span class="hljs-keyword">import</span> java.lang.reflect.Method;
 
-<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> ReflectDemo {
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> Runtimetest {
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">main</span>(String[] args) <span class="hljs-keyword">throws</span> Exception {
-        <span class="hljs-keyword">Class</span>&lt;?&gt; c1 = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"java.lang.Runtime"</span>);
+        System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"=== 正射结果 ==="</span>);
+        <span class="hljs-title">normalExec</span>();
 
-        <span class="hljs-comment">// 1. 拿到静态方法 getRuntime()，静态方法 invoke 时对象传 null</span>
-        Method getRuntimeMethod = c1.<span class="hljs-title">getMethod</span>(<span class="hljs-string">"getRuntime"</span>);
-        Object runtime = getRuntimeMethod.<span class="hljs-title">invoke</span>(<span class="hljs-keyword">null</span>);
-
-        <span class="hljs-comment">// 2. 拿到 exec(String) 方法并执行</span>
-        Method m1 = c1.<span class="hljs-title">getMethod</span>(<span class="hljs-string">"exec"</span>, String.<span class="hljs-keyword">class</span>);
-        m1.<span class="hljs-title">invoke</span>(runtime, <span class="hljs-string">"calc"</span>);
+        System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"=== 反射结果 ==="</span>);
+        <span class="hljs-title">reflectExec</span>();
     }
-}</code></pre></div></div>
+    <span class="hljs-comment">//正射（普通写法）:</span>
+    <span class="hljs-comment">//单个程序，直接传字符串即可：Runtime.getRuntime().exec("calc");</span>
+    <span class="hljs-comment">//命令里带了&gt;（重定向）、|（管道）、&amp;&amp;（拼接），Java看不懂，需要显示叫出cmd.exe，需要传String[]数组:</span>
+    <span class="hljs-comment">//Runtime.getRuntime().exec(new String[]{"cmd.exe","/c","whoami &gt; test.txt"});</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">normalExec</span>() <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-comment">// 1. 跑命令，拿到子进程对象 p</span>
+        Process p1 = Runtime.<span class="hljs-title">getRuntime</span>().<span class="hljs-title">exec</span>(<span class="hljs-string">"whoami"</span>);
+
+        <span class="hljs-comment">// 2. 把子进程吐出来的结果读出来打印</span>
+        InputStream in = p1.<span class="hljs-title">getInputStream</span>(); <span class="hljs-comment">//InputStream：变量的类型（字节输入流）</span>
+        <span class="hljs-keyword">byte</span>[] cache = <span class="hljs-keyword">new</span> <span class="hljs-keyword">byte</span>[<span class="hljs-number">1024</span>]; <span class="hljs-comment">//byte[]：声明一个“字节数组”类型，Java 的数组创建时必须定死长度</span>
+        ByteArrayOutputStream out = <span class="hljs-keyword">new</span> <span class="hljs-title">ByteArrayOutputStream</span>(); <span class="hljs-comment">//ByteArrayOutputStream：内存字节输出流，cache的长度固定，部分命令的输出一个cache装不下，而 out 底层是个会自动扩容的字节数组，用来把每次读到的数据全拼接攒在一起。</span>
+        <span class="hljs-keyword">int</span> len;
+        <span class="hljs-keyword">while</span> ((len = in.<span class="hljs-title">read</span>(cache)) != -<span class="hljs-number">1</span>) {
+            out.<span class="hljs-title">write</span>(cache, <span class="hljs-number">0</span>, len);
+        }
+        System.out.<span class="hljs-title">println</span>(out.<span class="hljs-title">toString</span>());
+    }
+
+    <span class="hljs-comment">//反射：</span>
+    <span class="hljs-comment">//在反序列化里没法直接写 Runtime.getRuntime().exec(...)，因为反序列化传给服务器的是“数据（对象的属性值）”，不是“代码”。</span>
+    <span class="hljs-comment">//具体而言就是我们发给目标服务器的 Payload 是一串二进制字节流，里面只记录了“这是什么对象、它的某个字段里存了什么值”（比如 name = "calc"）。</span>
+    <span class="hljs-comment">//我们没法往这串字节流里塞一段自己写的 Java 代码让服务器去运行。</span>
+    <span class="hljs-comment">//服务器在反序列化时，只能执行它自己原本就写好的代码（JDK 自带的类，或者项目引入的第三方库里的类）。</span>
+    <span class="hljs-comment">//再加上 Runtime 本身没实现 Serializable 接口，连提前造好一个 Runtime 对象塞进去都做不到，只能塞 Runtime.class 过去让服务器靠反射现拿。</span>
+    <span class="hljs-comment">//所以我们的思路是“借刀杀人”，去服务器现有的库里找那些本身就写了反射代码（getMethod、invoke）的类：</span>
+    <span class="hljs-comment">//Class.forName 找类 → getMethod("getRuntime") + invoke(null) 拿实例 → getMethod("exec", ...) + invoke(实例, 参数) 执行。</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">reflectExec</span>() <span class="hljs-keyword">throws</span> Exception{
+        <span class="hljs-keyword">Class</span>&lt;?&gt; c = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"java.lang.Runtime"</span>);
+        Method getRuntimeMethod =c.<span class="hljs-title">getMethod</span>(<span class="hljs-string">"getRuntime"</span>);
+        Object runtime =getRuntimeMethod.<span class="hljs-title">invoke</span>(<span class="hljs-keyword">null</span>);
+        Method m =c.<span class="hljs-title">getMethod</span>(<span class="hljs-string">"exec"</span>,String.<span class="hljs-keyword">class</span>);
+
+        Process p2 =(Process) m.<span class="hljs-title">invoke</span>(runtime,<span class="hljs-string">"whoami"</span>); <span class="hljs-comment">//m.invoke(...) 的返回值类型固定是 Object，Java 编译器在编译阶段不知道它里面装的其实是 Process，必须强转一下</span>
+        <span class="hljs-comment">//接下来就一样了</span>
+        InputStream in = p2.<span class="hljs-title">getInputStream</span>();
+        <span class="hljs-keyword">byte</span>[] cache = <span class="hljs-keyword">new</span> <span class="hljs-keyword">byte</span>[<span class="hljs-number">1024</span>];
+        ByteArrayOutputStream out = <span class="hljs-keyword">new</span> <span class="hljs-title">ByteArrayOutputStream</span>();
+        <span class="hljs-keyword">int</span> len;
+        <span class="hljs-keyword">while</span> ((len = in.<span class="hljs-title">read</span>(cache)) != -<span class="hljs-number">1</span>) {
+            out.<span class="hljs-title">write</span>(cache, <span class="hljs-number">0</span>, len);
+        }
+        System.out.<span class="hljs-title">println</span>(out.<span class="hljs-title">toString</span>());
+    }
+}</code></pre></div>
+<figure class="fig"><img src="img/java2-4.webp" alt="b714def0-60dd-49ed-a169-0bd5ab74ac72" loading="lazy" decoding="async"></figure>
+<h2 id="s12">3.2 ProcessBuilder<a class="h-link" href="#s12" aria-hidden="true">§</a></h2>
+<p><strong><code>Runtime.exec()</code> 并不是直接调用操作系统底层来执行命令的，它的底层其实是一条调用链：</strong></p>
+<p><code>Runtime.exec()</code> ──&gt; <code>ProcessBuilder.start()</code> ──&gt; <code>ProcessImpl.start()</code>（真正调用系统底层接口）</p>
+<p><code>ProcessBuilder.start()</code>作为<code>Runtime.exec()</code> 的底层实现，常用于在 <code>Runtime</code> 被黑名单/WAF 拦截时作为替代方案。</p>
+<p>ProcessBuilder类：</p>
+<ul><li><p><strong>特点</strong>：</p>
+<ul><li><p>构造方法是 <code>public</code> 的，可以直接 <code>new</code> 实例化（不是单例）。</p></li><li><p>常用两种构造：</p>
+<ul><li><p><code>ProcessBuilder(List&lt;String&gt; command)</code> ： 接收一个装满字符串的列表</p>
+<figure class="fig"><img src="img/java2-5.webp" alt="231116fb-ea92-4ac4-85e8-77183f69621e" loading="lazy" decoding="async"></figure></li><li><p><code>ProcessBuilder(String...)</code>： <code>String...</code>（可变参数）意思是调用时可以随便传 N 个字符串（比如 <code>new ProcessBuilder("cmd.exe", "/c", "whoami")</code>）。Java 编译器在底层会把 <code>String...</code> 直接编译成 <strong><code>String[]</code> 数组</strong></p>
+<figure class="fig"><img src="img/java2-6.webp" alt="c855f892-5181-4d4b-8396-c546fa686996" loading="lazy" decoding="async"></figure></li></ul></li></ul></li></ul>
+<p>与上面的Runtime的代码比较，只是换了一种命令执行的方式，将内容读取出来的语句不变。</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-comment">// 正射</span>
+Process p = <span class="hljs-keyword">new</span> <span class="hljs-title">ProcessBuilder</span>(<span class="hljs-string">"calc"</span>).<span class="hljs-title">start</span>();
+Process p = <span class="hljs-keyword">new</span> <span class="hljs-title">ProcessBuilder</span>(<span class="hljs-string">"cmd.exe"</span>, <span class="hljs-string">"/c"</span>, <span class="hljs-string">"whoami &gt; 1.txt"</span>).<span class="hljs-title">start</span>();
+
+<span class="hljs-comment">// 3反射</span>
+<span class="hljs-keyword">Class</span>&lt;?&gt; c = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"java.lang.ProcessBuilder"</span>);
+<span class="hljs-comment">// 第 1 步：找构造器</span>
+<span class="hljs-comment">// 注意：这里是数组String[].class，不要写成String.class</span>
+Constructor&lt;?&gt; con = c.<span class="hljs-title">getConstructor</span>(String[].<span class="hljs-keyword">class</span>);
+
+<span class="hljs-comment">// 第 2 步：用构造器造对象</span>
+<span class="hljs-comment">// 注意：newInstance()的底层是public T newInstance(Object... initargs)，是个可变参数（Object...），可以接收任意多个参数。</span>
+<span class="hljs-comment">//需要加上(Object) 强转，不然Java 会把数组自动拆包，以为传的是 1 个 String 参数（"calc"），而不是 1 个 String[] 数组。</span>
+Object pb = con.<span class="hljs-title">newInstance</span>((Object) <span class="hljs-keyword">new</span> String[]{<span class="hljs-string">"whoami"</span>});
+
+Process p2 = (Process)c.<span class="hljs-title">getMethod</span>(<span class="hljs-string">"start"</span>).<span class="hljs-title">invoke</span>(pb);
+<span class="hljs-comment">//后面的打印的部分和Runtime一样</span></code></pre></div>
+<h2 id="s13">3.3 ProcessImpl<a class="h-link" href="#s13" aria-hidden="true">§</a></h2>
+<p><code>ProcessImpl</code> 是更为底层的实现，<code>Runtime</code> 和 <code>ProcessBuilder</code> 执行命令实际上也是调用了 <code>ProcessImpl</code> 这个类。</p>
+<p>ProcessImpl类：</p>
+<p>特点：</p>
+<ul><li><p>不能直接调用（<strong>构造方法私有</strong>），但是可以通过反射来间接调用 <code>ProcessImpl</code> 来达到执行命令的目的。</p>
+<figure class="fig"><img src="img/java2-7.webp" alt="39974ecb-a584-474a-a037-e0580424c346" loading="lazy" decoding="async"></figure></li><li><p>用来执行命令的静态方法 <code>start(...)</code> 也是<strong>包级私有</strong>（没有 <code>public</code> 修饰），所以必须用 <strong><code>getDeclaredMethod</code></strong> 找它，并且加上 <strong><code>setAccessible(true)</code></strong> 放行。</p>
+<p>同时由于是静态方法（static），所以直接 <code>invoke(null, ...)</code> 就能调</p>
+<figure class="fig"><img src="img/java2-8.webp" alt="1ae80427-89eb-4a6f-ae8d-216677ae9517" loading="lazy" decoding="async"></figure>
+<p>参数比较多：</p>
+<p>| <strong>序号</strong> | <strong>参数名</strong>               | <strong>找方法时传的类型 (getDeclaredMethod)</strong>  | <strong>执行时传的值 (invoke)</strong>      | <strong>作用</strong>                      | | ------ | --------------------- | --------------------------------- | ------------------------ | --------------------------- | | 1      | <code>cmdarray</code>            | <code>String[].class</code>                  | <code>new String[]{"whoami"}</code> | 要执行的命令数组                    | | 2      | <code>environment</code>         | <code>Map.class</code>                       | <code>null</code>                   | 环境变量（传 <code>null</code> 用系统默认的）       | | 3      | <code>dir</code>                 | <code>String.class</code>                    | <code>null</code>                   | 工作目录（传 <code>null</code> 或<code>"."</code>表示当前目录） | | 4      | <code>redirects</code>           | <code>ProcessBuilder.Redirect[].class</code> | <code>null</code>                   | 重定向配置（传 <code>null</code> 默认管道输出）      | | 5      | <code>redirectErrorStream</code> | <code>boolean.class</code>                   | <code>false</code>                  | 是否合并错误流                     |</p></li></ul>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-comment">//start(...)是包级私有，不存在正射，要通过反射</span>
+<span class="hljs-keyword">Class</span> c3 = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"java.lang.ProcessImpl"</span>); 
+Method method = c3.<span class="hljs-title">getDeclaredMethod</span>(<span class="hljs-string">"start"</span>, String[].<span class="hljs-keyword">class</span>, Map.<span class="hljs-keyword">class</span>, String.<span class="hljs-keyword">class</span>, ProcessBuilder.Redirect[].<span class="hljs-keyword">class</span>, <span class="hljs-keyword">boolean</span>.<span class="hljs-keyword">class</span>); 
+method.<span class="hljs-title">setAccessible</span>(<span class="hljs-keyword">true</span>);  
+String[] cmds = <span class="hljs-keyword">new</span> String[]{<span class="hljs-string">"whoami"</span>};
+Process e = (Process) method.<span class="hljs-title">invoke</span>(<span class="hljs-keyword">null</span>, cmds, <span class="hljs-keyword">null</span>, <span class="hljs-string">"."</span>, <span class="hljs-keyword">null</span>, <span class="hljs-keyword">true</span>);
+<span class="hljs-comment">//后面打印一样   </span></code></pre></div>
+<hr>
+<h1 id="s14">四、Java 反射修改 static final 修饰的字段<a class="h-link" href="#s14" aria-hidden="true">§</a></h1>
+<h2 id="s15">4.1 private &amp;&amp; static<a class="h-link" href="#s15" aria-hidden="true">§</a></h2>
+<p>平时改一个普通的 <code>private</code> 字段，只要 <code>setAccessible(true)</code> 再 <code>set()</code> 就完事了，<code>static</code>也是。</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs">User u = <span class="hljs-keyword">new</span> <span class="hljs-title">User</span>(); <span class="hljs-comment">// 此时 u.age 是 18</span>
+
+Field f = u.<span class="hljs-title">getClass</span>().<span class="hljs-title">getDeclaredField</span>(<span class="hljs-string">"age"</span>); <span class="hljs-comment">//拿到 age 的 Field 描述卡片</span>
+f.<span class="hljs-title">setAccessible</span>(<span class="hljs-keyword">true</span>);  <span class="hljs-comment">// 它是 private 的，先破门放行</span>
+f.<span class="hljs-title">set</span>(u, <span class="hljs-number">99</span>);  <span class="hljs-comment">//用set()把 u 这个对象的 age 强行改成 99！</span>
+
+<span class="hljs-comment">// 如果是 static 静态字段，第一个参数对象直接传 null：f.set(null, 99);</span></code></pre></div>
+<h2 id="s16">4.2 final<a class="h-link" href="#s16" aria-hidden="true">§</a></h2>
+<blockquote><p>final：</p>
+<ul><li><p>修饰变量：一旦赋值，就<strong>不能再重新赋值</strong>，相当于变成了常量。</p></li><li><p>修饰方法：这个方法<strong>不能被子类重写</strong>。</p></li><li><p>修饰类：这个类<strong>不能被继承</strong>，最典型的例子就是 Java 的 <code>String</code> 类。</p></li></ul></blockquote>
+<p><code>final</code> 字段能否修改，有且取决于字段是直接赋值还是间接赋值（编译时赋值和运行时赋值的区别）。</p>
+<p><strong>直接赋值</strong>是指在创建字段时就对字段进行赋值，并且值的类型为 JAVA 的 8 种基础数据类型或者 String 类型，而且值必须是<strong>编译期常量表达式</strong>（比如 <code>"male"</code>、<code>18</code>、<code>20 - 2</code> 这种一眼就能算出来的字面量，不能包含 <code>new</code>、方法调用或构造器赋值，也不能是经过逻辑判断产生的）。</p>
+<p>其他情况均为间接赋值。</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-comment">//直接赋值，实例：</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">int</span> age = <span class="hljs-number">20</span>-<span class="hljs-number">2</span>; 
+<span class="hljs-comment">//间接赋值，实例：</span>
+<span class="hljs-comment">//1.通过 new 创建的对象</span>
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> StringBuilder sex = <span class="hljs-keyword">new</span> <span class="hljs-title">StringBuilder</span>(<span class="hljs-string">"male"</span>); 
+<span class="hljs-comment">//2.经过逻辑判断</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">int</span> age = (<span class="hljs-keyword">null</span>!=<span class="hljs-keyword">null</span>?<span class="hljs-number">18</span>:<span class="hljs-number">18</span>);  
+<span class="hljs-comment">//3.在构造方法里赋值</span>
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String name;  
+<span class="hljs-keyword">public</span> <span class="hljs-title">InDirectPerson</span>(){  
+    name = <span class="hljs-string">"Maple"</span>;  
+}  <span class="hljs-comment">//等真正 new InDirectPerson() 调用构造方法时再赋值</span></code></pre></div>
+<p><strong>直接赋值由于Java 编译器在编译时就会直接把变量替换成定值，所以就算反射能把内存里的值改掉，正常调用（如 <code>printInfo()</code>）读出来的依然是旧值（改了也白改）。但间接赋值可以</strong></p>
+<h2 id="s17">4.3 static + final<a class="h-link" href="#s17" aria-hidden="true">§</a></h2>
+<p>对于<code>static final</code>静态常量，光靠 <code>setAccessible(true)</code> 去 <code>set()</code> 依然会直接报错。</p>
+<p>StaticFinalPerson.java：</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> StaticFinalPerson {  
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> StringBuilder name = <span class="hljs-keyword">new</span> <span class="hljs-title">StringBuilder</span>(<span class="hljs-string">"maple"</span>);  <span class="hljs-comment">//前提：是间接赋值</span>
+  
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">printInfo</span>() {  
+        System.out.<span class="hljs-title">println</span>(name);  
+  
+    }  
+}</code></pre></div>
+<p>StaticFinalReflect.java:</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">import</span> java.lang.reflect.Field;
+<span class="hljs-keyword">import</span> java.lang.reflect.Modifier;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> StaticFinalReflect {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">main</span>(String[] args) <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-comment">// 第 1 步：拿到要改的目标字段（name）</span>
+        <span class="hljs-keyword">Class</span>&lt;?&gt; c = StaticFinalPerson.<span class="hljs-keyword">class</span>;
+        Field nameField = c.<span class="hljs-title">getDeclaredField</span>(<span class="hljs-string">"name"</span>);
+        nameField.<span class="hljs-title">setAccessible</span>(<span class="hljs-keyword">true</span>);
+
+        <span class="hljs-comment">// 第 2 步：套娃反射，撕掉 nameField 身上的 final 标签</span>
+        <span class="hljs-comment">// 去 Field 类自己里面，找到记录修饰符的隐藏属性 "modifiers"</span>
+        Field modifiersField = Field.<span class="hljs-keyword">class</span>.<span class="hljs-title">getDeclaredField</span>(<span class="hljs-string">"modifiers"</span>);
+        modifiersField.<span class="hljs-title">setAccessible</span>(<span class="hljs-keyword">true</span>);
+
+        <span class="hljs-comment">// 算出“去掉 final 之后”的新修饰符值</span>
+        <span class="hljs-keyword">int</span> oldModifiers = nameField.<span class="hljs-title">getModifiers</span>();       <span class="hljs-comment">// 原来是 static + final</span>
+        <span class="hljs-keyword">int</span> newModifiers = oldModifiers &amp; ~Modifier.<span class="hljs-keyword">FINAL</span>; <span class="hljs-comment">// 只把 final 抹掉，保留 static</span>
+
+        <span class="hljs-comment">// 把新的修饰符写回 nameField 身上（骗过 JVM）</span>
+        modifiersField.<span class="hljs-title">setInt</span>(nameField, newModifiers);
+
+        <span class="hljs-comment">// 第 3 步：正式改值</span>
+        <span class="hljs-comment">// 因为 name 是 static 静态字段，第一个参数传 null 就行（传 person 也能跑）</span>
+        nameField.<span class="hljs-title">set</span>(<span class="hljs-keyword">null</span>, <span class="hljs-keyword">new</span> <span class="hljs-title">StringBuilder</span>(<span class="hljs-string">"G7"</span>));
+    }
+}</code></pre></div>
+<p>注：JDK 12+ 已禁止通过反射修改 Field.modifiers</p></div>
 
     <aside class="margin">
       <div class="margin-sticky">
@@ -240,6 +413,6 @@ Object m1 =  c.<span class="hljs-title">newInstance</span>(); <span class="hljs-
   </div>
 </footer>
 
-<script src="app.js?v=v25"></script>
+<script src="app.js?v=v26"></script>
 </body>
 </html>
