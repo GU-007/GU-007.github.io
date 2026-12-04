@@ -1860,6 +1860,11 @@ body.page-projects .topbar{
 .hljs-meta{ color: #9A917E; }
 .hljs-deletion{ color: #A8392B; }
 
+.table-wrap{ margin: 2em 0; overflow-x: auto; }
+.table-wrap table{ margin: 0; }
+.prose thead th{ white-space: nowrap; }
+.prose tbody td{ word-break: break-word; }
+
 .prose table{ width: 100%; border-collapse: collapse; margin: 2em 0; font-size: 13px; line-height: 1.7; }
 .prose thead th{
   text-align: left; padding: 9px 11px;

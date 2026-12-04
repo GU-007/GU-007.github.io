@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=v26">
+<link rel="stylesheet" href="style.css?v=v24">
 </head>
 <body class="page-post">
 
@@ -294,7 +294,7 @@ Process p2 = (Process)c.<span class="hljs-title">getMethod</span>(<span class="h
 <p>同时由于是静态方法（static），所以直接 <code>invoke(null, ...)</code> 就能调</p>
 <figure class="fig"><img src="img/java2-8.webp" alt="1ae80427-89eb-4a6f-ae8d-216677ae9517" loading="lazy" decoding="async"></figure>
 <p>参数比较多：</p>
-<p>| <strong>序号</strong> | <strong>参数名</strong>               | <strong>找方法时传的类型 (getDeclaredMethod)</strong>  | <strong>执行时传的值 (invoke)</strong>      | <strong>作用</strong>                      | | ------ | --------------------- | --------------------------------- | ------------------------ | --------------------------- | | 1      | <code>cmdarray</code>            | <code>String[].class</code>                  | <code>new String[]{"whoami"}</code> | 要执行的命令数组                    | | 2      | <code>environment</code>         | <code>Map.class</code>                       | <code>null</code>                   | 环境变量（传 <code>null</code> 用系统默认的）       | | 3      | <code>dir</code>                 | <code>String.class</code>                    | <code>null</code>                   | 工作目录（传 <code>null</code> 或<code>"."</code>表示当前目录） | | 4      | <code>redirects</code>           | <code>ProcessBuilder.Redirect[].class</code> | <code>null</code>                   | 重定向配置（传 <code>null</code> 默认管道输出）      | | 5      | <code>redirectErrorStream</code> | <code>boolean.class</code>                   | <code>false</code>                  | 是否合并错误流                     |</p></li></ul>
+<div class="table-wrap"><table><thead><tr><th><strong>序号</strong></th><th><strong>参数名</strong></th><th><strong>找方法时传的类型 (getDeclaredMethod)</strong></th><th><strong>执行时传的值 (invoke)</strong></th><th><strong>作用</strong></th></tr></thead><tbody><tr><td>1</td><td><code>cmdarray</code></td><td><code>String[].class</code></td><td><code>new String[]{"whoami"}</code></td><td>要执行的命令数组</td></tr><tr><td>2</td><td><code>environment</code></td><td><code>Map.class</code></td><td><code>null</code></td><td>环境变量（传 <code>null</code> 用系统默认的）</td></tr><tr><td>3</td><td><code>dir</code></td><td><code>String.class</code></td><td><code>null</code></td><td>工作目录（传 <code>null</code> 或<code>"."</code>表示当前目录）</td></tr><tr><td>4</td><td><code>redirects</code></td><td><code>ProcessBuilder.Redirect[].class</code></td><td><code>null</code></td><td>重定向配置（传 <code>null</code> 默认管道输出）</td></tr><tr><td>5</td><td><code>redirectErrorStream</code></td><td><code>boolean.class</code></td><td><code>false</code></td><td>是否合并错误流</td></tr></tbody></table></div></li></ul>
 <div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-comment">//start(...)是包级私有，不存在正射，要通过反射</span>
 <span class="hljs-keyword">Class</span> c3 = <span class="hljs-keyword">Class</span>.<span class="hljs-title">forName</span>(<span class="hljs-string">"java.lang.ProcessImpl"</span>); 
 Method method = c3.<span class="hljs-title">getDeclaredMethod</span>(<span class="hljs-string">"start"</span>, String[].<span class="hljs-keyword">class</span>, Map.<span class="hljs-keyword">class</span>, String.<span class="hljs-keyword">class</span>, ProcessBuilder.Redirect[].<span class="hljs-keyword">class</span>, <span class="hljs-keyword">boolean</span>.<span class="hljs-keyword">class</span>); 
@@ -413,6 +413,6 @@ f.<span class="hljs-title">set</span>(u, <span class="hljs-number">99</span>);  
   </div>
 </footer>
 
-<script src="app.js?v=v26"></script>
+<script src="app.js?v=v24"></script>
 </body>
 </html>
