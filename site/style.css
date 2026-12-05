@@ -697,6 +697,7 @@ ul,ol{ margin: 0; padding: 0; list-style: none; }
   font-family: var(--f-mono); font-size: 8.5px; letter-spacing: .16em; color: var(--ink-4);
 }
 .entry-meta em{ font-style: normal; color: var(--azurite); }
+.entry-meta .upd{ color: var(--ink-3); border-left: 1px solid var(--rule-d); padding-left: 9px; }
 .entry-side{
   justify-self: end; text-align: right;
   font-family: var(--f-mono); font-size: 9px; letter-spacing: .14em; color: var(--ink-4);

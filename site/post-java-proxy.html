@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java反序列化基础3-JDK动态代理 · Maple/G7</title>
+<meta name="description" content="从静态代理讲到 JDK 动态代理：InvocationHandler 与 Proxy.newProxyInstance 到底做了什么，以及它为什么能把断掉的利用链接回去。">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=v28">
+</head>
+<body class="page-post">
+
+<div class="grain" aria-hidden="true"></div>
+<div class="rule-rail" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span></div>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">Maple<span class="t-slash">/</span>G7</span>
+  </a>
+  <nav class="nav">
+    <a href="index.html">首页</a>
+    <a href="notes.html" class="is-on">文章</a>
+    <a href="projects.html">项目</a>
+    <a href="links.html">友链</a>
+    <a href="about.html">关于</a>
+  </nav>
+  <p class="topbar-meta mono">VOL.01 / 2026</p>
+</header>
+
+<article class="post">
+
+  <header class="cover">
+    <div class="cover-art" aria-hidden="true">
+      <img src="img/cover-java3.webp" alt="" style="object-position: 50% 42%" fetchpriority="high" decoding="async">
+    </div>
+    <div class="cover-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <div class="cover-inner">
+      <p class="kicker mono"><span class="k-no">01</span>NOTES <em>·</em> Java <em>·</em> 2026.12.05</p>
+      <h1 class="post-title">Java反序列化基础3-JDK动态代理</h1>
+      <p class="post-desc">从静态代理讲到 JDK 动态代理：InvocationHandler 与 Proxy.newProxyInstance 到底做了什么，以及它为什么能把断掉的利用链接回去。</p>
+
+      <ul class="post-meta mono">
+        <li><b>1,860</b>字</li>
+        <li class="meta-tags"><b>TAGS</b><ul class="tag-list"><li>Java</li><li>动态代理</li><li>InvocationHandler</li><li>反序列化</li></ul></li>
+      </ul>
+
+      <div class="cover-seal" aria-hidden="true"><span>墨</span></div>
+    </div>
+  </header>
+
+  <nav class="post-bar">
+    <a class="post-back" href="notes.html" data-hover><span>←</span>全部文章</a>
+    <span class="post-bar-mid mono">Java · 1,860 字</span>
+  </nav>
+
+  <div class="layout">
+
+    <aside class="toc">
+      <div class="toc-sticky">
+        <p class="rail-h mono">INDEX</p>
+        <ol class="toc-list"><li class="toc-item toc-l1"><a href="#s1" data-toc="s1"><span class="toc-no">01</span><span class="toc-tx">一、Java的代理模式</span></a></li><li class="toc-item toc-l2"><a href="#s2" data-toc="s2"><span class="toc-no">02</span><span class="toc-tx">1.1 静态代理（Static Proxy）</span></a></li><li class="toc-item toc-l2"><a href="#s3" data-toc="s3"><span class="toc-no">03</span><span class="toc-tx">1.2 动态代理</span></a></li><li class="toc-item toc-l3"><a href="#s4" data-toc="s4"><span class="toc-no">04</span><span class="toc-tx">动态代理的代码实现</span></a></li><li class="toc-item toc-l1"><a href="#s5" data-toc="s5"><span class="toc-no">05</span><span class="toc-tx">二、在反序列化中动态代理的作用</span></a></li></ol>
+        <img class="toc-mo" src="img/mo-01.webp" alt="" aria-hidden="true">
+      </div>
+    </aside>
+
+    <div class="prose"><h1 id="s1">一、Java的代理模式<a class="h-link" href="#s1" aria-hidden="true">§</a></h1>
+<p>在编程里，“代理”是指一种代码结构：<strong>不让调用方直接访问目标对象，而是在中间插一个“代理对象”</strong>。</p>
+<p>调用路径变为：<code>调用方</code> ─&gt; <code>代理对象.method()</code> ─&gt; <code>目标对象.method()</code></p>
+<p><strong>目的：</strong></p>
+<ul><li><p>在不修改目标对象源码的前提下（比如目标类是第三方库、或者不允许改动），在它执行前后插入新逻辑</p></li><li><p>控制访问权限：代理对象可以先做检查（比如校验身份、过滤参数），不满足条件就直接拦截返回，根本不去调用后面的目标对象。【场景：目标对象调用场景不同；改不了源码；避免代码重复】</p></li></ul>
+<p>为了让调用方用起来感觉不到区别，<strong>代理对象和目标对象通常会实现同一个接口（拥有完全相同的方法名）</strong>。</p>
+<h2 id="s2">1.1 静态代理（Static Proxy）<a class="h-link" href="#s2" aria-hidden="true">§</a></h2>
+<p>“静态”，指的是<strong>在程序运行之前（编译阶段），代理类的代码就已经被程序员手动写死了</strong>。</p>
+<p>标准的静态代理包含 3 个部分：</p>
+<ol><li><p>公共接口(interface)：规定对外暴露什么方法 接口就是一份纯方法清单，里面只有声明，没有具体实现。 UserService.java</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">package</span> StaticProxy;
+
+ <span class="hljs-comment">//里面只写方法名、参数和返回值，不写具体怎么实现</span>
+ <span class="hljs-keyword">interface</span> UserService{
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">login</span>();
+ }</code></pre></div></li><li><p>目标类：真正干活的代码 UserServiceImpl.java</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">package</span> StaticProxy;
+
+ <span class="hljs-comment">//implements:表示这个类遵守这份接口清单</span>
+ <span class="hljs-comment">//比如这里编译器就会强制要求 UserServiceImpl 里必须写出 public void login() { ... }</span>
+ <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> UserServiceImpl <span class="hljs-keyword">implements</span> UserService{
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">login</span>(){
+         System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"登录核心操作"</span>);
+     }
+ }</code></pre></div></li><li><p>静态代理类：实现同一个接口，并在内部持有目标对象 代理类本身不包含核心业务逻辑。为了让 proxy.login() 能够触发真实逻辑，代理类必须在内存中持有目标对象（Real Subject）的引用，从而将请求委派给它。 UserServiceProxy.java</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">package</span> StaticProxy;
+
+ <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> UserServiceProxy <span class="hljs-keyword">implements</span> UserService{
+     <span class="hljs-keyword">private</span> UserService target;<span class="hljs-comment">//字段类型声明为接口 UserService 而非具体实现类 UserServiceImpl。这意味着该代理类不与某个特定实现绑定，任何实现了 UserService 接口的类都可以被它代理。(多态)</span>
+
+     <span class="hljs-keyword">public</span> <span class="hljs-title">UserServiceProxy</span>(UserService target) {
+         <span class="hljs-keyword">this</span>.target = target;
+     }<span class="hljs-comment">//不直接在代理类内部写死 private UserService target = new UserServiceImpl();解除了代理与具体实现类的耦合</span>
+
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">login</span>() {
+         System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"[代理] 记录登录日志"</span>);
+         target.<span class="hljs-title">login</span>();  <span class="hljs-comment">//实现接口的login()方法                       </span>
+         System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"[代理] 登录结束"</span>);    
+     }
+ }</code></pre></div></li></ol>
+<p>这种“一个类通过私有成员变量持有另一个接口类型的对象，并在方法中委派调用”的结构，正是反序列化利用链（Gadget Chain）能够拼接起来的基础。攻击者通过反射或构造方法，将恶意实现类（或动态代理对象）<strong>注入</strong>到这个接口类型的成员变量中，从而在后续方法调用时劫持执行流。</p>
+<blockquote><p>学到这里时有个疑问：target.login()，target传的是接口，那它怎么知道要用UserServiceImpl里的login，就是如果implements UserService的目标类不只有UserServiceImpl呢？</p>
+<p>-&gt;靠的是 Java 的<strong>运行时动态绑定（多态）</strong>：<code>target</code> 变量在代码里声明的类型虽然是接口 <code>UserService</code>，但它<strong>真正在内存里指向的，一定是一个具体的实现类对象</strong>（因为接口本身不能被 <code>new</code>）。</p>
+<p>编译期：只看接口,编译器根本不管 <code>target</code> 以后会装什么对象，它只看 <code>target</code> 的声明类型 <code>UserService</code> 接口里有没有定义 <code>login()</code> 方法。只要接口里有，编译就通过。</p>
+<p>运行期：只看实际对象，决定“执行哪份代码”,下面看一份实现的代码就懂了</p></blockquote>
+<p>实现：</p>
+<p><strong>Java 语法允许：接口类型的变量，去指向任何一个实现了该接口的类的对象（这叫向上转型）。</strong></p>
+<p>Test.java</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">package</span> StaticProxy;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> Test {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">main</span>(String[] args) {
+        UserService p = <span class="hljs-keyword">new</span> <span class="hljs-title">UserServiceImpl</span>();
+        <span class="hljs-comment">//在内存里 new 了一个 UserServiceImpl 对象，然后用 UserService 类型的变量 p（内存地址引用）指向那个该对象</span>
+        UserServiceProxy proxy = <span class="hljs-keyword">new</span> <span class="hljs-title">UserServiceProxy</span>(p);
+        <span class="hljs-comment">//造了一个 UserServiceProxy对象proxy，并且把 p（也就是那个 UserServiceImpl 对象的地址）存进了 proxy 的 target 变量中</span>
+        proxy.<span class="hljs-title">login</span>();
+    }
+}</code></pre></div>
+<p>proxy.login()运行时：</p>
+<figure class="fig"><img src="img/java3-1.webp" alt="6a084559-7085-4ab1-9576-364dc8247e29" loading="lazy" decoding="async"></figure>
+<p>总的来说，其实就是：</p>
+<p><strong>Test.java（实现）-&gt; UserServiceProxy（代理）-&gt; UserServiceImpl（目标类）</strong></p>
+<p>这么一看，静态代理好似已经很灵活了，事实却不然。</p>
+<ul><li><p>如果我们把场景放大一点，如果 <code>UserService</code> 里有 10 个方法，<code>UserServiceProxy</code>就一定要写满10 个方法</p></li><li><p>如果项目里还有 <code>OrderService</code>、<code>PayService</code> 等 20 个接口，就得新建 20 个 <code>XxxProxy.java</code> 文件</p></li></ul>
+<p>很显然这很死板麻烦，这个时候可以采用动态代理的方法。</p>
+<h2 id="s3">1.2 动态代理<a class="h-link" href="#s3" aria-hidden="true">§</a></h2>
+<p>简而言之，动态代理的代理类是动态生成的，静态代理的代理类是提前写好的。</p>
+<p>先来了解两个基础概念：</p>
+<ol><li><p><code>java.lang.reflect.InvocationHandler</code>（接口） JDK 反射包提供的接口，内部只定义了 1 个抽象方法 <code>invoke()</code></p>
+<figure class="fig"><img src="img/java3-2.webp" alt="b5b88b7a-0fb1-49ad-b726-b5a9c1e76c70" loading="lazy" decoding="async"></figure>
+<ul><li><p><code>proxy</code>：动态生成的代理对象实例本身（方法体内通常不使用）。</p></li><li><p><code>method</code>：外部当前调用的接口方法对应的 <code>java.lang.reflect.Method</code> 对象。</p></li><li><p><code>args</code>：外部调用该方法时传入的实际参数数组（无参数时为 <code>null</code>）。</p></li></ul>
+<p><strong>作用</strong>：定义代理对象的方法被调用时的<strong>实际执行逻辑</strong>。使用动态代理时，必须创建一个类实现该接口，并重写 <code>invoke()</code> 方法。说白了就是：<strong>以后调代理对象的方法时（比如 <code>proxy.add()</code>），实际执行的是这个 <code>invoke()</code> 方法。</strong></p></li><li><p><code>java.lang.reflect.Proxy</code>（类） JDK 反射包提供的类，一方面提供创建动态代理对象的静态方法，另一方面是所有动态生成代理类（如 <code>$Proxy0</code>）的默认父类。 <strong>核心方法：newProxyInstance</strong></p>
+<figure class="fig"><img src="img/java3-3.webp" alt="f9017072-3f5a-431d-873a-5a42aefb6b81" loading="lazy" decoding="async"></figure>
+<ul><li><p><code>loader</code>：类加载器，用于加载动态生成的代理类，通常传入目标类或接口的类加载器。（Java 规定，动态造新类必须指定一个类加载器）</p></li><li><p><code>interfaces</code>：<code>Class&lt;?&gt;</code> 数组，指定生成的代理类要实现哪些接口（决定了代理对象对外拥有哪些方法）。</p></li><li><p><code>h</code>：实现了 <code>InvocationHandler</code> 接口的对象实例（会被保存在父类 <code>Proxy</code> 的 <code>protected InvocationHandler h</code> 字段中）。</p></li></ul>
+<p>作用：</p>
+<ul><li><p>根据 <code>interfaces</code> 动态生成代理类（如 <code>$Proxy0</code>）的字节码；</p></li><li><p>使用 <code>loader</code> 将该字节码加载进 JVM；</p></li><li><p>通过反射实例化该代理类，并将 <code>h</code> 传入其构造方法，最终返回该代理对象。</p></li></ul></li><li><p>以上两部分在运行时的调用关系：</p>
+<ul><li><p>调用 <code>Proxy.newProxyInstance(loader, interfaces, h)</code>，生成实现了指定接口的代理对象 <code>proxy</code>，其内部字段 <code>h</code> 持有传入的 <code>InvocationHandler</code> 实例。</p></li><li><p><strong>方法绑定</strong>：动态生成的代理类（<code>$Proxy0</code>）会自动实现 <code>interfaces</code> 中的所有方法，且每个方法的方法体逻辑统一为：<code>super.h.invoke(this, 当前方法的Method对象, 实参数组)</code>。</p></li><li><p><strong>触发阶段</strong>：外部代码调用 <code>proxy.某接口方法(参数)</code> 时，执行流会自动转入 <code>h.invoke(proxy, method, args)</code>。</p></li><li><p><strong>执行阶段</strong>：在 <code>invoke()</code> 方法体内，可以执行自定义代码，也可以通过反射 <code>method.invoke(target, args)</code> 调用目标对象的原始方法，并将结果返回。</p></li></ul></li></ol>
+<h3 id="s4">动态代理的代码实现<a class="h-link" href="#s4" aria-hidden="true">§</a></h3>
+<ol><li><p><strong>接口类</strong></p>
+<p>UserService.java</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">package</span> DynamicProxy;
+
+ <span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> UserService {
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">add</span>();
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">delete</span>();
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">update</span>();
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">query</span>();
+ }</code></pre></div></li><li><p><strong>目标类</strong></p>
+<p>UserServiceImpl.java</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">package</span> DynamicProxy;
+
+ <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> UserServiceImpl <span class="hljs-keyword">implements</span> UserService{
+     @Override
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">add</span>() {
+         System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"增加了一个用户"</span>);
+     }
+
+     @Override
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">delete</span>() {
+         System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"删除了一个用户"</span>);
+     }
+
+     @Override
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">update</span>() {
+         System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"更新了一个用户"</span>);
+     }
+
+     @Override
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">query</span>() {
+         System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"查询了一个用户"</span>);
+     }
+ }</code></pre></div></li><li><p><strong>动态代理的实现类（动态生成的代理类 <code>$Proxy0</code>）</strong></p>
+<p>UserProxyInvocationHandler.java</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"> <span class="hljs-keyword">package</span> DynamicProxy;
+
+ <span class="hljs-keyword">import</span> java.lang.reflect.InvocationHandler;
+ <span class="hljs-keyword">import</span> java.lang.reflect.Method;
+ <span class="hljs-keyword">import</span> java.lang.reflect.Proxy;
+
+ <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> UserProxyInvocationHandler <span class="hljs-keyword">implements</span> InvocationHandler{
+     <span class="hljs-keyword">private</span> Object target;
+
+     <span class="hljs-keyword">public</span> <span class="hljs-title">UserProxyInvocationHandler</span>(Object target) {
+         <span class="hljs-keyword">this</span>.target = target;
+     }
+
+     <span class="hljs-comment">// 构造并返回动态代理对象（Proxy.newProxyInstance：先造代理类 $Proxy0，再用反射造代理对象）</span>
+     <span class="hljs-keyword">public</span> Object <span class="hljs-title">getProxy</span>(){
+         Object obj = Proxy.<span class="hljs-title">newProxyInstance</span>(
+                 <span class="hljs-keyword">this</span>.<span class="hljs-title">getClass</span>().<span class="hljs-title">getClassLoader</span>(),<span class="hljs-comment">//拿到当前类的 Class 对象，从 Class 对象里拿到“类加载器”。</span>
+                 target.<span class="hljs-title">getClass</span>().<span class="hljs-title">getInterfaces</span>(),<span class="hljs-comment">//拿到target的 Class 对象，查出这个类实现了哪些接口，返回一个 Class[] 数组</span>
+                 <span class="hljs-keyword">this</span><span class="hljs-comment">//这个参数要求传一个实现了 InvocationHandler 接口的对象，而UserProxyInvocationHandler 类本身就是，这里把当前对象绑定到新造出来的代理对象上——以后只要调用代理对象的方法，JVM 就知道要跳转来执行当前对象（this）里的 invoke() 方法。</span>
+         );
+         <span class="hljs-keyword">return</span> obj;
+     }
+
+     <span class="hljs-comment">// 拦截代理对象的方法调用：先执行附加逻辑，再用反射调用真实对象的方法并返回结果</span>
+     @Override
+     <span class="hljs-keyword">public</span> Object <span class="hljs-title">invoke</span>(Object proxy, Method method, Object[] args) <span class="hljs-keyword">throws</span> Throwable {
+         <span class="hljs-title">log</span>(method);<span class="hljs-comment">//调用自定义的log方法</span>
+         Object obj = method.<span class="hljs-title">invoke</span>(target, args);<span class="hljs-comment">//通过反射，在真实对象 target 上执行刚才被拦截的那个方法</span>
+         <span class="hljs-keyword">return</span> obj; <span class="hljs-comment">//把真实方法的返回值原样返回</span>
+     }
+
+     <span class="hljs-comment">//自定义代理附加功能log()</span>
+     <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">log</span>(Method method){
+         System.out.<span class="hljs-title">println</span>(<span class="hljs-string">"[Info] "</span> + method.<span class="hljs-title">getName</span>() + <span class="hljs-string">"方法被调用"</span>);
+     }
+ }</code></pre></div></li></ol>
+<p>实现：</p>
+<div class="code" data-lang="java"><div class="code-head"><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">COPY</button></div><pre><code class="hljs"><span class="hljs-keyword">package</span> DynamicProxy;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> Test {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">main</span>(String[] args) {
+        <span class="hljs-comment">// 实例化一个 UserServiceImpl 对象（真正执行业务逻辑）</span>
+        UserServiceImpl userService = <span class="hljs-keyword">new</span> <span class="hljs-title">UserServiceImpl</span>();
+
+        <span class="hljs-comment">// 实例化一个 UserProxyInvocationHandler 对象，并调用它的构造方法（target=userService）</span>
+        UserProxyInvocationHandler handler = <span class="hljs-keyword">new</span> <span class="hljs-title">UserProxyInvocationHandler</span>(userService);
+
+        <span class="hljs-comment">// JDK 在内存中自动生成代理类($Proxy0)、new 出代理对象并绑定 handler，最后强转为 UserService 返回</span>
+        UserService proxy = (UserService) handler.<span class="hljs-title">getProxy</span>();
+
+        <span class="hljs-comment">// 调用代理对象的 add() -&gt; 自动触发 handler.invoke()</span>
+        proxy.<span class="hljs-title">add</span>();
+    }
+}</code></pre></div>
+<figure class="fig"><img src="img/java3-4.webp" alt="8fd9b675-e3f6-4b04-9a38-0d4c574bb019" loading="lazy" decoding="async"></figure>
+<blockquote><p>其实学到这里，也就是大致理解了，后续CC1链的学习会加深理解，这里大概弄明白就好。</p></blockquote>
+<hr>
+<h1 id="s5">二、在反序列化中动态代理的作用<a class="h-link" href="#s5" aria-hidden="true">§</a></h1>
+<p>问题：</p>
+<p>目标是触发一个危险方法 <code>B.f()</code>（B：执行类）</p>
+<p>理想状态：A[O] -&gt; O.f（A：反序列化入口类）,我们将传进去的参数 O 替换为 B 即可。</p>
+<p>但是在实战的情况下这种情况是极少的，现实可能是A[O] -&gt; O.abc，方法名对不上，利用链断了。</p>
+<p>可以利用动态代理解决这个问题：</p>
+<p>把 O 替换成一个<strong>动态代理对象</strong>。</p>
+<p>当 A 执行 O.abc() 时，因为 O 是动态代理，就会<strong>自动跳进</strong>它绑定的 <code>InvocationHandler.invoke()</code> 方法。</p>
+<p>如果这个 <code>invoke()</code> 方法内部恰好有调用 <code>某个成员变量.f()</code> 的代码，你只需要提前把这个成员变量设置成 B，最终就会顺理成章地执行到 <code>B.f()</code>。</p>
+<p>动态代理在反序列化当中的利用和 <code>readObject</code> 是异曲同工的。</p>
+<ul><li><p><code>readObject()</code>：在反序列化时<strong>自动执行</strong>。</p></li><li><p><code>invoke()</code>：在调用动态代理对象的<strong>任意方法</strong>时<strong>自动执行</strong>。</p></li></ul></div>
+
+    <aside class="margin">
+      <div class="margin-sticky">
+        <p class="rail-h mono">READ</p>
+        <p class="margin-pct mono" id="readPct">000<span>%</span></p>
+        <img class="margin-mo" src="img/mo-02.webp" alt="" aria-hidden="true">
+        <div class="rail-more rail-more--right">
+          <p class="rail-h mono">ALL ARTICLES</p>
+          <ul class="rail-list"><li class="is-now"><a href="post-java-proxy.html"><i>▸</i>Java反序列化基础3-JDK动态代理</a></li><li><a href="post-java-reflect.html" data-hover><i>·</i>Java反序列化基础2-反射</a></li><li><a href="post-rce.html" data-hover><i>·</i>命令执行漏洞(RCE)</a></li><li><a href="post-java-deserialize.html" data-hover><i>·</i>Java反序列化基础1-基本概念与利用</a></li><li><a href="post.html" data-hover><i>·</i>SSRF从0到1</a></li><li><a href="post-http.html" data-hover><i>·</i>HTTP 基础</a></li><li><a href="post-php.html" data-hover><i>·</i>PHP语言基础</a></li></ul>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</article>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <a class="foot-back" href="notes.html" data-hover><span>←</span> 全部文章</a>
+
+    <div class="foot-nav">
+      <a class="foot-link" href="post-php.html" data-hover>
+        <span class="mono">PREV</span>
+        <b>PHP语言基础</b>
+      </a>
+      <a class="foot-link foot-link--next" href="post-java-reflect.html" data-hover>
+        <span class="mono">NEXT</span>
+        <b>Java反序列化基础2-反射</b>
+      </a>
+    </div>
+
+    <div class="foot-mo" aria-hidden="true">
+      <img src="img/mo-03.webp" alt="">
+      <img src="img/mo-05.webp" alt="">
+      <img src="img/mo-12.webp" alt="">
+    </div>
+
+    <p class="foot-copy">MAPLE (G7) · WEB SECURITY NOTES</p>
+  </div>
+</footer>
+
+<script src="app.js?v=v28"></script>
+</body>
+</html>
