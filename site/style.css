@@ -1912,12 +1912,13 @@ body.page-projects .topbar{
 .prose hr + h2{ margin-top: 2em; }
 
 .fig{
-  margin: 2.5em -44px; padding: 10px;
+  margin: 2.4em 0; padding: 10px;
+  width: fit-content; max-width: 100%;
   background: var(--paper-hi); border: 1px solid var(--rule);
   box-shadow: 0 10px 26px rgba(50,38,22,.1);
 }
 .prose > img{ max-width: min(100%, 880px); height: auto; }
-.fig img{ width: auto; max-width: min(100%, 880px); height: auto; margin-inline: auto; }
+.fig img{ display: block; width: auto; max-width: min(100%, 880px); height: auto; }
 .fig figcaption{
   display: flex; gap: 10px; align-items: baseline;
   padding: 10px 4px 2px;
