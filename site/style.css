@@ -1916,7 +1916,8 @@ body.page-projects .topbar{
   background: var(--paper-hi); border: 1px solid var(--rule);
   box-shadow: 0 10px 26px rgba(50,38,22,.1);
 }
-.fig img{ width: 100%; height: auto; }
+.prose > img{ max-width: min(100%, 880px); height: auto; }
+.fig img{ width: auto; max-width: min(100%, 880px); height: auto; margin-inline: auto; }
 .fig figcaption{
   display: flex; gap: 10px; align-items: baseline;
   padding: 10px 4px 2px;
@@ -1945,7 +1946,7 @@ body.page-projects .topbar{
   margin-left: 0;
   margin-right: 0;
 }
-.page-wp .prose img{ width: 100%; height: auto; }
+.page-wp .prose img{ width: auto; max-width: min(100%, 880px); height: auto; }
 
 
 .page-wp .rail-more--right .rail-list a{
